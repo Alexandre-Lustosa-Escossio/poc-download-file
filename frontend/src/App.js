@@ -30,7 +30,8 @@ function App() {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>POC Download File</h1>
+        <h1>POC Download File (Pre-signed URL)</h1>
+        <p>Download directly from blob storage</p>
         <button onClick={handleDownload}>Download PDF</button>
       </header>
     </div>
