@@ -5,7 +5,7 @@ function App() {
   const handleDownload = async () => {
     try {
       // Get the download URL from backend
-      const response = await fetch('http://localhost:5000/api/download?fileId=123');
+      const response = await fetch('https://localhost:7096/api/download?fileId=123');
       if (!response.ok) throw new Error('Failed to get download URL');
       const data = await response.json();
       const downloadUrl = data.url;

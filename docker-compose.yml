@@ -1,17 +1,17 @@
 version: '3.8'
 services:
-  # frontend:
-  #   build: ./frontend
-  #   ports:
-  #     - "3000:80"
-  # backend:
-  #   build: ./backend
-  #   ports:
-  #     - "5000:7096"
-  #   environment:
-  #     - ASPNETCORE_URLS=http://+:8080
-  #   depends_on:
-  #     - minio
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+  backend:
+    build: ./backend
+    ports:
+      - "7096:7096"
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+    depends_on:
+      - minio
   minio:
     image: minio/minio
     ports:
