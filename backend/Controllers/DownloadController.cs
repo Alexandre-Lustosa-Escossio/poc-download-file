@@ -13,10 +13,10 @@ public class DownloadController : ControllerBase
         _cacheService = cacheService;
     }
 
-    [HttpGet("download")]
+    [HttpGet("")]
     public async Task<IActionResult> Download(string fileId)
     {
-        var fileStream = await _cacheService.GetOrDownloadFileAsync(fileId);
-        return File(fileStream, "application/pdf", "downloaded.pdf");
+        var url = await _cacheService.GetDownloadUrlAsync(fileId);
+        return Ok(new { url });
     }
 }

@@ -30,7 +30,7 @@ public class CacheService
         }
     }
 
-    public async Task<Stream> GetOrDownloadFileAsync(string fileId)
+    public async Task<string> GetDownloadUrlAsync(string fileId)
     {
         var objectName = $"{fileId}.pdf";
 
@@ -41,16 +41,6 @@ public class CacheService
                 .WithBucket(_bucketName)
                 .WithObject(objectName);
             await _minioClient.StatObjectAsync(statObjectArgs);
-
-            // File exists, get it
-            var memoryStream = new MemoryStream();
-            var getObjectArgs = new GetObjectArgs()
-                .WithBucket(_bucketName)
-                .WithObject(objectName)
-                .WithCallbackStream(s => s.CopyToAsync(memoryStream));
-            await _minioClient.GetObjectAsync(getObjectArgs);
-            memoryStream.Position = 0;
-            return memoryStream;
         }
         catch
         {
@@ -66,10 +56,15 @@ public class CacheService
                 .WithObjectSize(fileStream.Length)
                 .WithContentType("application/pdf");
             await _minioClient.PutObjectAsync(putObjectArgs);
-
-            fileStream.Position = 0;
-            return fileStream;
         }
+
+        // Generate pre-signed URL
+        var presignedGetObjectArgs = new PresignedGetObjectArgs()
+            .WithBucket(_bucketName)
+            .WithObject(objectName)
+            .WithExpiry(3600); // 1 hour expiry
+        var url = await _minioClient.PresignedGetObjectAsync(presignedGetObjectArgs);
+        return url;
     }
 
     private async Task<string> GetAwsUrlFromThirdPartyAsync(string fileId)

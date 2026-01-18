@@ -5,6 +5,7 @@ obj/
 *.suo
 *.cache
 *.log
+.vs/
 
 # Node.js
 node_modules/

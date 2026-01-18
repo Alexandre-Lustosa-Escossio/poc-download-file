@@ -4,9 +4,16 @@ import './App.css';
 function App() {
   const handleDownload = async () => {
     try {
+      // Get the download URL from backend
       const response = await fetch('http://localhost:5000/api/download?fileId=123');
-      if (!response.ok) throw new Error('Download failed');
-      const blob = await response.blob();
+      if (!response.ok) throw new Error('Failed to get download URL');
+      const data = await response.json();
+      const downloadUrl = data.url;
+
+      // Download from the URL
+      const fileResponse = await fetch(downloadUrl);
+      if (!fileResponse.ok) throw new Error('Download failed');
+      const blob = await fileResponse.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
