@@ -23,7 +23,14 @@ public class CacheService
         _bucketName = minioConfig["BucketName"];
 
         // Ensure bucket exists
-        _minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(_bucketName)).Wait();
+        try
+        {
+            _minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(_bucketName)).Wait();
+        }
+        catch
+        {
+            // Bucket already exists, ignore
+        }
     }
 
     public async Task<Stream> GetOrDownloadFileAsync(string fileId)
