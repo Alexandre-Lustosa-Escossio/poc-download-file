@@ -23,13 +23,10 @@ public class CacheService
         _bucketName = minioConfig["BucketName"];
 
         // Ensure bucket exists
-        try
+        var bucketExistsArgs = new BucketExistsArgs().WithBucket(_bucketName);
+        if (!_minioClient.BucketExistsAsync(bucketExistsArgs).Result)
         {
             _minioClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(_bucketName)).Wait();
-        }
-        catch
-        {
-            // Bucket already exists, ignore
         }
     }
 
