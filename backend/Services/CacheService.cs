@@ -1,5 +1,9 @@
 using Minio;
 using Minio.DataModel.Args;
+using System.Net.Http.Headers;
+using System.Text.Json;
+
+public record ThirdPartyResponse(string document_url);
 
 public class CacheService
 {
@@ -35,15 +39,12 @@ public class CacheService
             await _minioClient.StatObjectAsync(statObjectArgs);
 
             // File exists, get it
+            var memoryStream = new MemoryStream();
             var getObjectArgs = new GetObjectArgs()
                 .WithBucket(_bucketName)
                 .WithObject(objectName)
-                .WithCallbackStream(async stream =>
-                {
-                    await stream.CopyToAsync(Stream.Null); // Just to check
-                });
-            var memoryStream = new MemoryStream();
-            await _minioClient.GetObjectAsync(getObjectArgs.WithCallbackStream(s => s.CopyToAsync(memoryStream)));
+                .WithCallbackStream(s => s.CopyToAsync(memoryStream));
+            await _minioClient.GetObjectAsync(getObjectArgs);
             memoryStream.Position = 0;
             return memoryStream;
         }
@@ -69,10 +70,15 @@ public class CacheService
 
     private async Task<string> GetAwsUrlFromThirdPartyAsync(string fileId)
     {
-        // Mock third-party API call
-        // In real, call third-party endpoint and parse response for AWS URL
-        // For POC, return a sample PDF URL
-        return "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"; // Sample public PDF
+        var request = new HttpRequestMessage(HttpMethod.Get, "https://xp-kyp-core.apps.staging.inova4.space/api/attachment/terms/audit_regulation");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJvbmJvYXJkaW5nQGFkbWluIiwiZXhwIjoxNzY4NzY4NjM1LCJleHRyYXMiOnsiZ3JhbnRfdHlwZSI6InBhc3N3b3JkIiwicm9sZSI6IkFkbWluIiwibmFtZSI6Ik9uYm9hcmRpbmcgQWRtaW4iLCJzY29wZXMiOlsiUFJPU1BFQ1RfUkVHSVNURVIiLCJBRE1JTl9MSVNUX0REX0ZPUk1TIiwiQURNSU5fR0VUX0ZPUk0iLCJBTlRJX0ZSQVVEX0JMT0NLRURfTElTVCIsIkFOVElfRlJBVURfVU5MT0NLRURfTElTVCIsIkFOVElfRlJBVURfQ1BGX1VOTE9DSyIsIkFOVElfRlJBVURfTElTVCIsIkFQUF9MSVNUIiwiQVBQX0RFVEFJTCIsIkFUVEFDSF9GSU5EIl19fQ.ceunZl2xgEpYOBf7Dy79DswzAC03vU_aAitE3xaK8fc");
+
+        var response = await _httpClient.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+
+        var json = await response.Content.ReadAsStringAsync();
+        var data = JsonSerializer.Deserialize<ThirdPartyResponse>(json);
+        return data.document_url;
     }
 
     private async Task<MemoryStream> DownloadFromAwsAsync(string url)
